@@ -24,6 +24,9 @@ Start with a single directory; each example owns its dependencies and commands. 
 | [`native-ui-first-render`](native-ui-first-render) | Source demo | Minimal native-rendered Acore page with local state |
 | [`axiom-ui-task-app`](axiom-ui-task-app) | Compiler fixture | Virtual Acore UI compile/check without a native host |
 | [`demo-app`](demo-app) | Legacy fixture | Small contract/build experiment; not the recommended starting point |
+| [`infrastructure-shop`](infrastructure-shop) | Experimental | Infrastructure project on AWS with an emulated `dev` and live `staging` and `production`, a backend that imports it, offline link, Security Mode and plan diff |
+| [`infrastructure-terraform-first`](infrastructure-terraform-first) | Experimental | An existing Terraform root read in reference mode, with committed sanitised plan evidence, promoted resources and new Acore resources beside them |
+| [`infrastructure-axiomcloud`](infrastructure-axiomcloud) | Not yet available | The shop's infrastructure on Axiom Cloud; the current CLI refuses the provider (`AIN112`) and the verifier checks that refusal |
 | [`rpc`](rpc), [`stream`](stream), [`observability-and-auth`](observability-and-auth) | Maintainer fixtures | Flutter apps (Android, iOS, macOS, web) for model RPCs, HTTP chunked/SSE/WebSocket streams, and JWT/API-key auth against small FastAPI servers (`stream`'s contract is native Acore and rebuilds on any OS) |
 
 ## First run
@@ -65,6 +68,26 @@ Android emulator are set up but must be run on a Mac or a machine with an emulat
 runs the FastAPI and Go extractors on macOS only, so contracts that `amends` a FastAPI or Go app
 can only be rebuilt there; the Acore-based examples rebuild anywhere. To build an example against
 an `axiom-sdk` checkout, add an uncommitted `pubspec_overrides.yaml` with path dependencies.
+
+## Infrastructure examples
+
+The three `infrastructure-*` examples need a CLI with the infrastructure
+commands; they are Experimental and not in a released CLI yet. Every check is
+offline: no cloud credentials, no network, no Terraform binary and no
+emulator. The examples hold no secret values, account ids or real project
+names; the live environments use placeholders you replace.
+
+```sh
+AXIOM_BIN=laxiom python3 scripts/verify_acore_examples.py --infrastructure-only
+```
+
+That runs `axiom infra check`, `build`, `fmt --check` and `link --dry-run` for
+each environment, `axiom security check` (expected clean), `axiom diff --format
+infra` between the shop's two committed plans, and `axiom infra import status`
+and `report` on the Terraform example. `--with-sandbox` also runs the shop
+backend's suites with `axiom test --sandbox` against the emulated `dev`
+environment. It starts the managed emulators and PostgreSQL locally, so it
+runs on Linux only (set `AXIOM_EXAMPLES_SANDBOX_ANY_OS=1` to try elsewhere).
 
 ## Release verification
 
