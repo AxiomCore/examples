@@ -64,6 +64,16 @@ def run(label: str, directory: Path, *args: str, expect: str | None = None,
     return passed
 
 
+def is_backend_main(source: Path) -> bool:
+    """A `main.acore` that declares a backend `project(...)`, not a frontend
+    module (the flutter-* APIs and stream/contract)."""
+    for line in source.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if line and not line.startswith("//"):
+            return line.startswith("project(")
+    return False
+
+
 def is_infrastructure(source: Path) -> bool:
     return source.relative_to(ROOT).parts[0].startswith(INFRASTRUCTURE_PREFIX)
 
@@ -198,6 +208,13 @@ def main() -> int:
         if is_infrastructure(source):
             continue
         label = str(source.relative_to(ROOT))
+        if is_backend_main(source):
+            # Compile only; the mock server needs an adjacent mock.json.
+            compiled = run(label, source.parent, "build", source.name)
+            results.append(compiled)
+            if compiled and (source.parent / "mock.json").is_file():
+                results.append(smoke_server(label, source.parent, source.name, web=False))
+            continue
         command = ("packages", "run") if label == "package-dependencies/main.acore" else ("run",)
         extra = ("--package-lock", "AxiomPackages.lock") if label == "package-dependencies/main.acore" else ()
         compiled = run(label, source.parent, *command, source.name, "--target", "web", "--once", *extra)
