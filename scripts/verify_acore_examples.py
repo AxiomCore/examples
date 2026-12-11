@@ -28,6 +28,7 @@ EXPECTED_ROOTS = {
     "native-ui-first-render", "observability-and-auth", "offline-first-feed",
     "package-dependencies", "realtime-chat", "rpc", "security-mode-v1",
     "simple-backend", "stream", "ui-feature-gallery", "ui-interaction-demos",
+    "flutter-auth", "flutter-minimal", "flutter-offline-first", "flutter-quickstart",
     "infrastructure-shop", "infrastructure-terraform-first", "infrastructure-axiomcloud",
 }
 # Infrastructure, backend and database projects there are not web entry points.
