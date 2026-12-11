@@ -1,35 +1,29 @@
-// The shop's infrastructure on Axiom Cloud: the same declarations as
-// ../infrastructure-shop, with Axiom Cloud as the only provider. No account,
-// region or project setting is needed: the environment belongs to the Axiom
-// project you are signed in to.
-//
-// Not yet available: the compiler refuses `ProviderKind.axiomCloud` with
-// AIN112 until the Axiom Cloud provider ships. The examples verifier asserts
-// that refusal, so this file starts passing `axiom infra check` unchanged
-// the day it does.
+// The shop's core database, secret and identity on Axiom Cloud.
+// `axiomCloud` realises `sqlDatabase`, `secret`, `identity`, `workload` and
+// `site`; `bucket`, `queue` and `collection` stay on AWS or GCP.
 project(id: "shop.infra", version: "1.0.0")
 module shop.infra
 
 provider axiom(kind: ProviderKind.axiomCloud, default: true)
 
-bucket uploads(
-  access: BucketAccess.private,
-  versioning: true,
-  removal: RemovalPolicy.retain,
-  expire: [rule(prefix: "tmp/", after: 7d)],
-)
-
-queue orders(visibility: 30s, retention: 4d, deadLetter: deadLetter(after: 5))
-
-collection sessions(key: .id, expiry: .expiresAt)
+parameter cloudProject(type: String)
 
 secret paymentKey(purpose: SecretPurpose.authenticateHttp)
 
-sqlDatabase main(project: "database", engine: SqlEngine.postgres17)
+sqlDatabase main(
+  project: "database",
+  engine: SqlEngine.postgres17,
+  options: Axiom.Database(tier: Axiom.DatabaseTier.pro),
+)
+
+identity users(kind: IdentityKind.axiomAuth)
 
 // Emulated: a local Axiom Cloud on your machine (`axiom infra sandbox up`).
 environment dev(mode: EnvironmentMode.emulated)
 
-environment production(mode: EnvironmentMode.live, protected: true)
+environment production(mode: EnvironmentMode.live, protected: true) {
+  parameter cloudProject(value: "prj_shop_example")
+  provider axiom(project: Parameters.cloudProject)
+}
 
-output uploadsBucket(value: Buckets.uploads.name)
+output authIssuer(value: Identities.users.issuer)

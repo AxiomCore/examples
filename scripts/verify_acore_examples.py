@@ -112,11 +112,10 @@ def infrastructure_checks(with_sandbox: bool) -> list[bool]:
                        "--fail-on-warning", contains=("0 error(s), 0 warning(s)",)))
 
     cloud = ROOT / "infrastructure-axiomcloud" / "infra"
-    results.append(run("infrastructure-axiomcloud/infra fmt", cloud, "infra", "fmt", "--check"))
-    # Not yet available: the provider is refused until Axiom Cloud ships it.
-    # When this starts failing, turn it into a plain `infra check`.
-    results.append(run("infrastructure-axiomcloud/expected-later-release", cloud, "infra", "check",
-                       expect="AIN112"))
+    for args in (("infra", "check"), ("infra", "build"), ("infra", "fmt", "--check")):
+        results.append(run(f"infrastructure-axiomcloud/infra {args[1]}", cloud, *args))
+    results.append(run("infrastructure-axiomcloud/security", cloud, "security", "check", ".",
+                       "--fail-on-warning", contains=("0 error(s), 0 warning(s)",)))
 
     if with_sandbox:
         if platform.system() != "Linux" and not os.environ.get("AXIOM_EXAMPLES_SANDBOX_ANY_OS"):

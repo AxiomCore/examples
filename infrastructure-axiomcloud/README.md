@@ -1,25 +1,24 @@
 # Infrastructure on Axiom Cloud
 
-**Status: not yet available.** The current CLI refuses
-`ProviderKind.axiomCloud` with `AIN112` ("available in a later release").
+**Status: Experimental.**
 
-The shop's storage, messaging, secret and database from
-[`infrastructure-shop`](../infrastructure-shop), with Axiom Cloud as the only
-provider. The live environment needs no account, region or project setting:
-it belongs to the Axiom project you are signed in to. The emulated `dev`
-environment runs a local Axiom Cloud.
+An Axiom Cloud variant of [`infrastructure-shop`](../infrastructure-shop)
+declaring the managed database (`postgres17` on the `pro` tier), secret and
+identity on `ProviderKind.axiomCloud`. (`axiomCloud` realises `sqlDatabase`,
+`secret`, `identity`, `workload` and `site`; storage buckets, queues and
+collections stay on AWS or GCP.)
 
-## What runs today
+The `dev` environment runs an emulated local Axiom Cloud; `production` targets
+a placeholder `cloudProject` parameter (no real account or secrets).
+
+## Offline checks
 
 ```sh
 cd infra
-axiom infra fmt --check   # passes
-axiom infra check         # fails with AIN112 on the provider line, and only there
+axiom infra check
+axiom infra build
+axiom infra fmt --check
+axiom security check . --fail-on-warning
 ```
 
-The examples verifier asserts that refusal. When Axiom Cloud ships, the same
-source passes `axiom infra check`, and the verifier's expectation turns into a
-plain check.
-
-Workloads and the backend are left out until Axiom Cloud hosting for
-workloads ships; pricing is not part of this example.
+Pricing is not part of this example.
