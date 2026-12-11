@@ -1,0 +1,6 @@
+type = "infrastructure"
+targets = ["server"]
+
+[projects.database]
+path = "../database"
+kind = "database"
